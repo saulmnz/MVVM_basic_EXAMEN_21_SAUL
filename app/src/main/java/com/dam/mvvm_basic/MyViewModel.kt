@@ -21,6 +21,12 @@ class MyViewModel(): ViewModel() {
     // usamos mutable, ya que la queremos modificar
     var _numbers = MutableStateFlow(0)
 
+    // estado auxiliar para la cuenta atrás
+    val estadoAuxiliar = MutableStateFlow(EstadosAuxiliares.AUX3)
+
+    // valor de la cuenta atrás
+    val cuentaAtras = MutableStateFlow(0)
+
     // inicializamos variables cuando instanciamos
     init {
         // estado inicial
@@ -31,10 +37,27 @@ class MyViewModel(): ViewModel() {
      * crear entero random
      */
     fun crearRandom() {
-        // cambiamos estado, por lo tanto la IU se actualiza
         estadoActual.value = Estados.GENERANDO
         _numbers.value = (0..3).random()
         Log.d(TAG_LOG, "creamos random ${_numbers.value} - Estado: ${estadoActual.value}")
+
+        // activamos la cuenta atrás con AUX1
+        estadoAuxiliar.value = EstadosAuxiliares.AUX1
+
+        viewModelScope.launch {
+            for (i in 5 downTo 1) {
+                cuentaAtras.value = i
+                delay(1000)
+                if (estadoAuxiliar.value != EstadosAuxiliares.AUX1) break
+            }
+            cuentaAtras.value = 0
+            estadoAuxiliar.value = EstadosAuxiliares.AUX3
+
+            if (estadoActual.value == Estados.ADIVINANDO) {
+                estadoActual.value = Estados.INICIO
+            }
+        }
+
         actualizarNumero(_numbers.value)
     }
 
@@ -55,6 +78,11 @@ class MyViewModel(): ViewModel() {
         return if (ordinal == Datos.numero) {
             Log.d(TAG_LOG, "es correcto")
             estadoActual.value = Estados.INICIO
+            // detenemos la cuenta atrás
+            if (estadoAuxiliar.value == EstadosAuxiliares.AUX1) {
+                estadoAuxiliar.value = EstadosAuxiliares.AUX3
+                cuentaAtras.value = 0
+            }
             Log.d(TAG_LOG, "GANAMOS - Estado: ${estadoActual.value}")
             //lanzamos estados auxiliares en paralelo
             estadosAuxiliares("Ganador")
@@ -88,6 +116,7 @@ class MyViewModel(): ViewModel() {
             Log.d(TAG_LOG, "estado (corutina): ${estadoAux}")
             Log.d(TAG_LOG, "mensaje (corutina): ${msg}")
             delay(1500)
+
         }
     }
 }
