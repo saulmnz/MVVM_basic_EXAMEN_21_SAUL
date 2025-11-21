@@ -1,16 +1,44 @@
-## Introducción
+# SAUL ALVAREZ MONZON
 
-El objetivo de esta app es describir las diferentes clases y como se interrelacionan para el [modelo MVVM](https://developer.android.com/topic/libraries/architecture/viewmodel?hl=es-419)
+> Añade a los estados auxiliares (sin cambiar el enum) una función própia que tendrá como parámetro una String y que devuelva una String
+> En el estado AUX1 devolverá la string sin modificarla
+> En el estado AUX2 devolverá la string en minúsculas
+> En el estado AUX3 devolverá la string en mayúscula
+> En la función estadosAuxiliares(msg: String = ""):
+> El logcat (mensaje (corutina))debe usar lo que devuelve las funciones de los estados para imprimir el mensaje (msg)**
 
-## Escenario
-Tenemos nuestra aplicación diseñada y codificada y queremos transformarla a la arquitectura MVVC, separar el manejo de datos de la activity principal.
 
-Además utilizar el patrón de diseño [Observer](https://es.wikipedia.org/wiki/Observer_(patr%C3%B3n_de_dise%C3%B1o))
+# CAMBIOS REALIZADOS 
 
-En este caso, el único dato que vamos a manejar son enteros aleatorios. 
+- **En Datos.kt, AÑADÍ LA FUNCION EstadosAuxiliares.lambda** "NOMBRE REDUNDANTE (PARA NO LIARME YO)", ESTA FUNCIÓN RECOGE UN STRING COMO PARÁMETRO Y DEVUELVE OTRO
 
-## Corrutinas
-En esta rama vamos a usar corrutinas:
+```kotlin
+fun EstadosAuxiliares.lambda(texto: String, transformacion: (String) -> String): String =
+    transformacion(texto)
+```
 
-- En el ViewModel con la función `estadosAuxiliares` utilizando `viewModelScope.launch { }`
-- En la IU con `LaunchedEffect(_activo)` en el botón start
+- **EN MyViewModel.kt IMPLEMENTÉ LA FUNCIÓN LAMBDA EN LOS LOGCATS, AÑADIENDO UN .lowercase Y .uppercase EN LOS ESTADOS AUXILIARES ESPECIFICADOS EN EL ENUNCIADO**
+
+```kotlin
+
+ fun estadosAuxiliares(msg: String = "") {
+        viewModelScope.launch {
+            // inicializamos estado auxiliar
+            // los recorremos
+            var estadoAux = EstadosAuxiliares.AUX1
+            Log.d(TAG_LOG, "estado (corutina): ${estadoAux}")
+            Log.d(TAG_LOG, "mensaje (corutina): ${estadoAux.lambda(msg) { texto -> texto }}")
+            delay(1500)
+            estadoAux = EstadosAuxiliares.AUX2
+            Log.d(TAG_LOG, "estado (corutina): ${estadoAux}")
+            Log.d(TAG_LOG, "mensaje (corutina): ${estadoAux.lambda(msg) { texto -> texto.lowercase() }}")
+            delay(1500)
+            estadoAux = EstadosAuxiliares.AUX3
+            Log.d(TAG_LOG, "estado (corutina): ${estadoAux}")
+            Log.d(TAG_LOG, "mensaje (corutina): ${estadoAux.lambda(msg) { texto -> texto.uppercase() }}")
+            delay(1500)
+
+        }
+    }
+
+```
