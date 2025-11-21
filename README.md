@@ -1,16 +1,11 @@
-## Introducción
+# SAÚL ÁLVAREZ MONZÓN
 
-El objetivo de esta app es describir las diferentes clases y como se interrelacionan para el [modelo MVVM](https://developer.android.com/topic/libraries/architecture/viewmodel?hl=es-419)
+# EJERCICIO 2
 
-## Escenario
-Tenemos nuestra aplicación diseñada y codificada y queremos transformarla a la arquitectura MVVC, separar el manejo de datos de la activity principal.
+> Modifica la aplicación para que el ViewModel sea un singleton
 
-Además utilizar el patrón de diseño [Observer](https://es.wikipedia.org/wiki/Observer_(patr%C3%B3n_de_dise%C3%B1o))
+### LOS ÚNICOS CAMBIOS REALIZADOS EN ESTE EJERCICIO FUERON ->
+ 
+-  **EN MyViewModel CAMBIAMOS DE CLASS A OBJECT, PARA CREAR LA INSTANCIA ( SINGLETON )**
 
-En este caso, el único dato que vamos a manejar son enteros aleatorios. 
-
-## Corrutinas
-En esta rama vamos a usar corrutinas:
-
-- En el ViewModel con la función `estadosAuxiliares` utilizando `viewModelScope.launch { }`
-- En la IU con `LaunchedEffect(_activo)` en el botón start
+-  **EN IU SE ELIMINA EL PARÁMETROS miViewModel Y SE ACCEDE DIRECTAMENTE A MyViewModel EN TODA LA CLASE**
